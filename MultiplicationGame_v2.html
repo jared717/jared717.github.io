@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Security: restrict resource loading to inline + Google Fonts only -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <!-- Security: do not leak local file paths to third-party font CDN -->
+    <meta name="referrer" content="no-referrer">
+    <title>🌟 Multiplication Practice!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: 0;
+            animation: floatShapes 20s ease-in-out infinite;
+        }
+
+        body::before {
+            width: 400px;
+            height: 400px;
+            background: #fff;
+            top: -100px;
+            right: -100px;
+        }
+
+        body::after {
+            width: 300px;
+            height: 300px;
+            background: #fff;
+            bottom: -50px;
+            left: -50px;
+            animation-delay: -10s;
+        }
+
+        @keyframes floatShapes {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, 30px) rotate(90deg); }
+            50% { transform: translate(-20px, 60px) rotate(180deg); }
+            75% { transform: translate(40px, -20px) rotate(270deg); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .setup-screen {
+            text-align: center;
+        }
+
+        .label {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            color: #bbb;
+            font-weight: 700;
+            font-size: 0.95em;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ddd, transparent);
+        }
+
+        .section-icon {
+            font-size: 1.3em;
+        }
+
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            max-width: 500px;
+            margin: 0 auto 10px;
+        }
+
+        .number-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            border: 3px solid #e0e0e0;
+            border-radius: 16px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.5em;
+            color: #667eea;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .number-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .number-btn.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .number-btn.selected::after {
+            content: '✓';
+            position: absolute;
+            bottom: -2px;
+            right: 2px;
+            font-size: 0.5em;
+            color: #fff;
+        }
+
+        .timer-section {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .preset-timers {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 0.9em;
+            padding: 8px 16px;
+            border: 3px solid #e0e0e0;
+            border-radius: 50px;
+            background: white;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .preset-btn.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .custom-timer-toggle {
+            font-size: 0.9em;
+            color: #667eea;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif;
+            margin-bottom: 12px;
+        }
+
+        .custom-timer-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .custom-timer-inputs {
+            display: none;
+            justify-content: center;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .custom-timer-inputs.visible {
+            display: flex;
+        }
+
+        .time-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-input-label {
+            font-size: 0.7em;
+            color: #aaa;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .time-input {
+            width: 65px;
+            height: 45px;
+            text-align: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.3em;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            color: #333;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .time-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+
+        .time-separator {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8em;
+            color: #ccc;
+            padding-top: 18px;
+        }
+
+        .start-area {
+            margin-top: 25px;
+        }
+
+        .start-info {
+            font-size: 0.9em;
+            color: #aaa;
+            font-weight: 700;
+            margin-bottom: 10px;
+            min-height: 20px;
+        }
+
+        .start-info.ready {
+            color: #27ae60;
+        }
+
+        .start-btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.4em;
+            padding: 16px 60px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 35px rgba(245, 87, 108, 0.5);
+        }
+
+        .start-btn:active:not(:disabled) {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(252, 182, 159, 0.3);
+        }
+
+        .timer-icon {
+            font-size: 1.5em;
+        }
+
+        .timer-display {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8em;
+            color: #e74c3c;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .timer-display.warning {
+            animation: pulse 0.5s ease-in-out infinite;
+            color: #c0392b;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .progress-section {
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .progress-label {
+            font-size: 0.85em;
+            color: #888;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-align: right;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 14px;
+            background: #e8e8e8;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .score-display {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.95em;
+        }
+
+        .score-correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .score-incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .question-area {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .question-number {
+            font-size: 0.95em;
+            color: #aaa;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .question-display {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5em;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .question-part {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .equals-sign {
+            color: #ccc;
+            font-weight: 400;
+        }
+
+        .answer-input-container {
+            display: inline-block;
+            position: relative;
+        }
+
+        .answer-input {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5em;
+            width: 130px;
+            text-align: center;
+            border: 4px dashed #d0d0d0;
+            border-radius: 16px;
+            background: #f9f9f9;
+            color: #333;
+            padding: 8px 5px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .answer-input:focus {
+            border-color: #667eea;
+            border-style: solid;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+
+        .answer-input.correct {
+            border-color: #27ae60;
+            border-style: solid;
+            background: #d4edda;
+            color: #155724;
+            animation: correctBounce 0.5s ease;
+        }
+
+        .answer-input.incorrect {
+            border-color: #e74c3c;
+            border-style: solid;
+            background: #f8d7da;
+            color: #721c24;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correctBounce {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.15); }
+            60% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .submit-btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2em;
+            padding: 14px 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .feedback-msg {
+            margin-top: 15px;
+            font-size: 1.1em;
+            font-weight: 800;
+            min-height: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-correct { color: #27ae60; }
+        .feedback-incorrect { color: #e74c3c; }
+        .feedback-timeup { color: #f39c12; }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .result-emoji {
+            font-size: 5em;
+            margin-bottom: 10px;
+            animation: bounceIn 0.8s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.3); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .result-subtitle {
+            font-size: 1.1em;
+            color: #888;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            padding: 20px 10px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .stat-card.total {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .stat-card.correct-stat {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            color: #155724;
+        }
+
+        .stat-card.incorrect-stat {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            color: #721c24;
+        }
+
+        .stat-number {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5em;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            font-weight: 700;
+            opacity: 0.8;
+        }
+
+        .result-percentage {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 25px;
+        }
+
+        .results-breakdown {
+            margin: 20px 0;
+        }
+
+        .results-breakdown h3 {
+            font-family: 'Fredoka One', cursive;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        .breakdown-item {
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breakdown-item.correct-item {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .breakdown-item.incorrect-item {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .breakdown-icon {
+            font-size: 1.1em;
+        }
+
+        .restart-btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.3em;
+            padding: 16px 50px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.3);
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(245, 87, 108, 0.4);
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            top: -20px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .screen-fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .table-indicator {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 0.85em;
+            margin-bottom: 15px;
+        }
+
+        .streak-display {
+            font-size: 0.9em;
+            color: #f39c12;
+            font-weight: 800;
+            min-height: 24px;
+            margin-top: 5px;
+        }
+
+        .streak-fire {
+            animation: fireGlow 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes fireGlow {
+            from { text-shadow: none; }
+            to { text-shadow: 0 0 10px rgba(243, 156, 18, 0.5); }
+        }
+
+        .time-input.error {
+            border-color: #e74c3c;
+            animation: shake 0.4s ease;
+        }
+
+        .timer-error-msg {
+            color: #e74c3c;
+            font-size: 0.85em;
+            font-weight: 800;
+            margin-top: 5px;
+            min-height: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+                border-radius: 20px;
+            }
+
+            .header h1 { font-size: 1.8em; }
+
+            .number-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 8px;
+            }
+
+            .number-btn { font-size: 1.2em; border-radius: 12px; }
+
+            .question-display { font-size: 2.5em; }
+
+            .answer-input {
+                font-size: 2em;
+                width: 100px;
+            }
+
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .progress-section { max-width: none; }
+            .result-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .stat-number { font-size: 2em; }
+            .breakdown-grid { grid-template-columns: 1fr; }
+
+            .preset-timers { gap: 6px; }
+            .preset-btn { padding: 6px 12px; font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <!-- Setup Screen -->
+    <div class="setup-screen screen-fade-in" id="setupScreen">
+        <div class="header">
+            <h1>🌟 Multiplication Practice 🌟</h1>
+            <p>Pick a number and set your timer!</p>
+        </div>
+
+        <div class="label">Choose your table:</div>
+        <div class="number-grid" id="numberGrid"></div>
+
+        <div class="section-divider">
+            <span class="section-icon">⏱️</span>
+            <span>Set Your Timer</span>
+        </div>
+
+        <div class="timer-section">
+            <div class="label" style="font-size: 1.1em;">Quick Select:</div>
+            <div class="preset-timers" id="presetTimers">
+                <button class="preset-btn" data-seconds="30">0:30</button>
+                <button class="preset-btn" data-seconds="60">1:00</button>
+                <button class="preset-btn selected" data-seconds="80">1:20</button>
+                <button class="preset-btn" data-seconds="120">2:00</button>
+                <button class="preset-btn" data-seconds="180">3:00</button>
+                <button class="preset-btn" data-seconds="300">5:00</button>
+            </div>
+
+            <button class="custom-timer-toggle" id="customToggle">✏️ Set custom time</button>
+
+            <div class="custom-timer-inputs" id="customInputs">
+                <div class="time-input-group">
+                    <span class="time-input-label">Hours</span>
+                    <input type="number" class="time-input" id="hoursInput" min="0" max="23" value="0" autocomplete="off">
+                </div>
+                <span class="time-separator">:</span>
+                <div class="time-input-group">
+                    <span class="time-input-label">Minutes</span>
+                    <input type="number" class="time-input" id="minutesInput" min="0" max="59" value="1" autocomplete="off">
+                </div>
+                <span class="time-separator">:</span>
+                <div class="time-input-group">
+                    <span class="time-input-label">Seconds</span>
+                    <input type="number" class="time-input" id="secondsInput" min="0" max="59" value="20" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="timer-error-msg" id="timerErrorMsg"></div>
+        </div>
+
+        <div class="start-area">
+            <div class="start-info" id="startInfo">Select a number to begin</div>
+            <button class="start-btn" id="startBtn" disabled>🚀 Start!</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="game-screen" id="gameScreen">
+        <div class="header" style="margin-bottom: 15px;">
+            <h1 style="font-size: 1.8em;">🌟 Multiplication Practice 🌟</h1>
+        </div>
+
+        <div class="top-bar">
+            <div class="timer-container">
+                <span class="timer-icon">⏱️</span>
+                <span class="timer-display" id="timerDisplay">1:20</span>
+            </div>
+            <div class="progress-section">
+                <div class="progress-label" id="progressLabel">Question 1 of 13</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="score-display">
+                <div class="score-item score-correct">✅ <span id="correctCount">0</span></div>
+                <div class="score-item score-incorrect">❌ <span id="incorrectCount">0</span></div>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <div class="table-indicator" id="tableIndicator"></div>
+        </div>
+
+        <div class="question-area" id="questionArea">
+            <div class="question-number" id="questionNumber"></div>
+            <div class="question-display" id="questionDisplay"></div>
+            <div class="answer-input-container">
+                <input type="text" class="answer-input" id="answerInput"
+                       maxlength="3" inputmode="numeric" pattern="[0-9]*"
+                       autocomplete="off" placeholder="?">
+            </div>
+            <br>
+            <button class="submit-btn" id="submitBtn">Check Answer ✓</button>
+            <div class="feedback-msg" id="feedbackMsg"></div>
+            <div class="streak-display" id="streakDisplay"></div>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div class="results-screen" id="resultsScreen">
+        <div class="result-emoji" id="resultEmoji"></div>
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-subtitle" id="resultSubtitle"></div>
+
+        <div class="result-stats">
+            <div class="stat-card total">
+                <div class="stat-number" id="totalAnswered">0</div>
+                <div class="stat-label">Answered</div>
+            </div>
+            <div class="stat-card correct-stat">
+                <div class="stat-number" id="totalCorrect">0</div>
+                <div class="stat-label">Correct</div>
+            </div>
+            <div class="stat-card incorrect-stat">
+                <div class="stat-number" id="totalIncorrect">0</div>
+                <div class="stat-label">Incorrect</div>
+            </div>
+        </div>
+
+        <div class="result-percentage" id="resultPercentage"></div>
+
+        <div class="results-breakdown" id="resultsBreakdown">
+            <h3>📝 Details:</h3>
+            <div class="breakdown-grid" id="breakdownGrid"></div>
+        </div>
+
+        <button class="restart-btn" id="restartBtn">🔄 Practice Another</button>
+    </div>
+</div>
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+'use strict';
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let selectedNumber = null;
+let timerSeconds = 80;
+let defaultTimerSeconds = 80;
+let useCustomTimer = false;
+let questions = [];
+let currentQuestionIndex = 0;
+let correctCount = 0;
+let incorrectCount = 0;
+let answeredCount = 0;
+let timerInterval = null;
+let timeRemaining = 80;
+let streak = 0;
+let gameActive = false;
+let results = [];
+let pendingTimeout = null; // track setTimeout to guard against race conditions
+
+// ─── Safe DOM helpers ────────────────────────────────────────────────────────
+
+/**
+ * Replaces innerHTML with safe textContent-based rendering.
+ * Used everywhere we previously injected strings into the DOM.
+ */
+function setSafeText(el, text) {
+    el.textContent = text;
+}
+
+/**
+ * Builds a <span class="...">child</span> safely and appends it to `parent`.
+ */
+function appendSafeSpan(parent, className, text) {
+    const span = document.createElement('span');
+    span.className = className;
+    span.textContent = text;
+    parent.appendChild(span);
+}
+
+// ─── Number Grid ─────────────────────────────────────────────────────────────
+
+function initNumberGrid() {
+    const grid = document.getElementById('numberGrid');
+    for (let i = 0; i <= 12; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'number-btn';
+        btn.textContent = String(i);
+        btn.setAttribute('type', 'button');
+        btn.addEventListener('click', function () { selectNumber(i, btn); });
+        grid.appendChild(btn);
+    }
+}
+
+function selectNumber(num, btn) {
+    selectedNumber = num;
+    document.querySelectorAll('.number-btn').forEach(function (b) { b.classList.remove('selected'); });
+    btn.classList.add('selected');
+    updateStartButton();
+}
+
+// ─── Timer Selection ─────────────────────────────────────────────────────────
+
+function selectPresetTimer(seconds, btn) {
+    timerSeconds = seconds;
+    useCustomTimer = false;
+
+    document.querySelectorAll('.preset-btn').forEach(function (b) { b.classList.remove('selected'); });
+    btn.classList.add('selected');
+
+    document.getElementById('customInputs').classList.remove('visible');
+    document.getElementById('customToggle').textContent = '✏️ Set custom time';
+    document.getElementById('timerErrorMsg').textContent = '';
+
+    updateStartButton();
+}
+
+function toggleCustomTimer() {
+    const inputs = document.getElementById('customInputs');
+    const isVisible = inputs.classList.contains('visible');
+
+    if (isVisible) {
+        inputs.classList.remove('visible');
+        document.getElementById('customToggle').textContent = '✏️ Set custom time';
+        useCustomTimer = false;
+        timerSeconds = defaultTimerSeconds;
+        document.querySelectorAll('.preset-btn').forEach(function (b) {
+            b.classList.remove('selected');
+            if (parseInt(b.dataset.seconds, 10) === defaultTimerSeconds) {
+                b.classList.add('selected');
+            }
+        });
+        document.getElementById('timerErrorMsg').textContent = '';
+    } else {
+        inputs.classList.add('visible');
+        document.getElementById('customToggle').textContent = '✖ Use preset time';
+        document.querySelectorAll('.preset-btn').forEach(function (b) { b.classList.remove('selected'); });
+        onCustomTimeChange();
+    }
+}
+
+function onCustomTimeChange() {
+    const hours = parseInt(document.getElementById('hoursInput').value, 10) || 0;
+    const minutes = parseInt(document.getElementById('minutesInput').value, 10) || 0;
+    const seconds = parseInt(document.getElementById('secondsInput').value, 10) || 0;
+
+    let h = Math.max(0, Math.min(23, hours));
+    let m = Math.max(0, Math.min(59, minutes));
+    let s = Math.max(0, Math.min(59, seconds));
+
+    document.getElementById('hoursInput').value = h;
+    document.getElementById('minutesInput').value = m;
+    document.getElementById('secondsInput').value = s;
+
+    const total = h * 3600 + m * 60 + s;
+    timerSeconds = total;
+
+    const errorMsg = document.getElementById('timerErrorMsg');
+    if (total === 0) {
+        errorMsg.textContent = '⚠️ Timer must be greater than 0!';
+    } else {
+        errorMsg.textContent = '';
+    }
+
+    updateStartButton();
+}
+
+function formatTime(totalSeconds) {
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+
+    if (h > 0) {
+        return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+    return m + ':' + String(s).padStart(2, '0');
+}
+
+function updateStartButton() {
+    const info = document.getElementById('startInfo');
+    const btn = document.getElementById('startBtn');
+
+    if (selectedNumber === null) {
+        info.textContent = 'Select a number to begin';
+        info.className = 'start-info';
+        btn.disabled = true;
+    } else if (timerSeconds <= 0) {
+        info.textContent = 'Set a valid timer first!';
+        info.className = 'start-info';
+        btn.disabled = true;
+    } else {
+        // SECURITY FIX: use textContent instead of innerHTML
+        const label = useCustomTimer ? 'custom time' : 'preset time';
+        info.textContent = 'Practicing the ' + selectedNumber + '× table — ⏱️ ' + formatTime(timerSeconds) + ' (' + label + ')';
+        info.className = 'start-info ready';
+        btn.disabled = false;
+    }
+}
+
+// ─── Game Logic ──────────────────────────────────────────────────────────────
+
+function generateQuestions() {
+    questions = [];
+    for (let i = 0; i <= 12; i++) {
+        questions.push({
+            factor: selectedNumber,
+            multiplier: i,
+            answer: selectedNumber * i
+        });
+    }
+    // Fisher-Yates shuffle
+    for (let i = questions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = questions[i];
+        questions[i] = questions[j];
+        questions[j] = tmp;
+    }
+}
+
+function startGame() {
+    if (selectedNumber === null || timerSeconds <= 0) return;
+
+    document.getElementById('setupScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+    document.getElementById('gameScreen').classList.add('screen-fade-in');
+
+    generateQuestions();
+    currentQuestionIndex = 0;
+    correctCount = 0;
+    incorrectCount = 0;
+    answeredCount = 0;
+    timeRemaining = timerSeconds;
+    streak = 0;
+    results = [];
+    gameActive = true;
+
+    document.getElementById('tableIndicator').textContent = 'Practice: ' + selectedNumber + '× Table';
+    document.getElementById('correctCount').textContent = '0';
+    document.getElementById('incorrectCount').textContent = '0';
+    updateTimerDisplay();
+    updateProgress();
+    showQuestion();
+    startTimer();
+
+    const input = document.getElementById('answerInput');
+    input.value = '';
+    input.className = 'answer-input';
+    input.focus();
+}
+
+function showQuestion() {
+    if (currentQuestionIndex >= questions.length) {
+        endGame('complete');
+        return;
+    }
+
+    const q = questions[currentQuestionIndex];
+    document.getElementById('questionNumber').textContent = 'Question ' + (currentQuestionIndex + 1) + ' of ' + questions.length;
+
+    // SECURITY FIX: build question display with DOM nodes, not innerHTML
+    const display = document.getElementById('questionDisplay');
+    display.textContent = '';
+
+    const part1 = document.createElement('span');
+    part1.className = 'question-part';
+    part1.textContent = String(q.factor);
+    display.appendChild(part1);
+
+    const multSign = document.createElement('span');
+    multSign.textContent = ' × ';
+    multSign.style.color = '#aaa';
+    display.appendChild(multSign);
+
+    const part2 = document.createElement('span');
+    part2.className = 'question-part';
+    part2.textContent = String(q.multiplier);
+    display.appendChild(part2);
+
+    const eq = document.createElement('span');
+    eq.className = 'equals-sign';
+    eq.textContent = ' = ';
+    display.appendChild(eq);
+
+    const input = document.getElementById('answerInput');
+    input.value = '';
+    input.className = 'answer-input';
+    input.disabled = false;
+    input.focus();
+
+    document.getElementById('feedbackMsg').textContent = '';
+    document.getElementById('feedbackMsg').className = 'feedback-msg';
+    updateStreak();
+}
+
+function checkAnswer() {
+    if (!gameActive) return;
+
+    const input = document.getElementById('answerInput');
+    const rawValue = input.value.trim();
+
+    // SECURITY FIX: strict digit-only validation before parseInt
+    if (rawValue === '' || !/^\d{1,3}$/.test(rawValue)) {
+        input.style.borderColor = '#f39c12';
+        setTimeout(function () { input.style.borderColor = ''; }, 500);
+        return;
+    }
+
+    const numValue = parseInt(rawValue, 10);
+    if (isNaN(numValue)) return;
+
+    const q = questions[currentQuestionIndex];
+    const isCorrect = numValue === q.answer;
+    gameActive = false;
+
+    results.push({
+        factor: q.factor,
+        multiplier: q.multiplier,
+        correctAnswer: q.answer,
+        userAnswer: numValue,
+        isCorrect: isCorrect
+    });
+
+    if (isCorrect) {
+        correctCount++;
+        input.className = 'answer-input correct';
+        streak++;
+        document.getElementById('feedbackMsg').textContent = getRandomPraise();
+        document.getElementById('feedbackMsg').className = 'feedback-msg feedback-correct';
+    } else {
+        incorrectCount++;
+        input.className = 'answer-input incorrect';
+        streak = 0;
+        // SECURITY FIX: textContent instead of innerHTML
+        document.getElementById('feedbackMsg').textContent = 'The answer was ' + q.answer;
+        document.getElementById('feedbackMsg').className = 'feedback-msg feedback-incorrect';
+    }
+
+    document.getElementById('correctCount').textContent = String(correctCount);
+    document.getElementById('incorrectCount').textContent = String(incorrectCount);
+    answeredCount++;
+    updateStreak();
+
+    input.disabled = true;
+    document.getElementById('submitBtn').disabled = true;
+
+    pendingTimeout = setTimeout(function () {
+        // SECURITY FIX: guard against race condition if endGame already ran
+        if (!gameActive && document.getElementById('gameScreen').style.display === 'none') return;
+        currentQuestionIndex++;
+        gameActive = true;
+        document.getElementById('submitBtn').disabled = false;
+        updateProgress();
+        showQuestion();
+    }, isCorrect ? 1000 : 2000);
+}
+
+function getRandomPraise() {
+    const praises = [
+        '🎉 Awesome!', '⭐ Brilliant!', '🌟 Fantastic!', '💪 You got it!',
+        '🚀 Amazing!', '👏 Great job!', '🎯 Perfect!', '✨ Wonderful!',
+        '🏆 Superb!', '🔥 Correct!'
+    ];
+    return praises[Math.floor(Math.random() * praises.length)];
+}
+
+function updateProgress() {
+    const pct = (answeredCount / questions.length) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent =
+        'Question ' + Math.min(currentQuestionIndex + 1, answeredCount) + ' of ' + questions.length;
+}
+
+function updateStreak() {
+    const el = document.getElementById('streakDisplay');
+    if (streak >= 3) {
+        // SECURITY FIX: safe DOM construction instead of innerHTML
+        el.textContent = '';
+        const span = document.createElement('span');
+        span.className = 'streak-fire';
+        span.textContent = '🔥 Streak: ' + streak + ' in a row!';
+        el.appendChild(span);
+    } else {
+        el.textContent = '';
+    }
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(function () {
+        timeRemaining--;
+        updateTimerDisplay();
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            endGame('timeout');
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const display = formatTime(Math.max(0, timeRemaining));
+    const el = document.getElementById('timerDisplay');
+    el.textContent = display;
+
+    if (timeRemaining <= 10 && timeRemaining > 0) {
+        el.classList.add('warning');
+    } else {
+        el.classList.remove('warning');
+    }
+}
+
+function endGame(reason) {
+    gameActive = false;
+    clearInterval(timerInterval);
+    // SECURITY FIX: cancel any pending question-advance timeout
+    if (pendingTimeout !== null) {
+        clearTimeout(pendingTimeout);
+        pendingTimeout = null;
+    }
+
+    if (reason === 'timeout') {
+        for (let i = currentQuestionIndex; i < questions.length; i++) {
+            const q = questions[i];
+            results.push({
+                factor: q.factor,
+                multiplier: q.multiplier,
+                correctAnswer: q.answer,
+                userAnswer: null,
+                isCorrect: false
+            });
+            incorrectCount++;
+        }
+        answeredCount = questions.length;
+    }
+
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    document.getElementById('resultsScreen').classList.add('screen-fade-in');
+
+    const percentage = Math.round((correctCount / questions.length) * 100);
+    let emoji, title, subtitle;
+
+    if (percentage >= 90) {
+        emoji = '🏆'; title = 'Outstanding!';
+        subtitle = "You're a multiplication superstar!";
+        launchConfetti();
+    } else if (percentage >= 70) {
+        emoji = '🌟'; title = 'Great Job!';
+        subtitle = 'Keep practicing to reach the top!';
+    } else if (percentage >= 50) {
+        emoji = '💪'; title = 'Good Effort!';
+        subtitle = 'Practice makes perfect — try again!';
+    } else {
+        emoji = '📚'; title = 'Keep Trying!';
+        subtitle = "Don't give up! Practice makes perfect!";
+    }
+
+    if (reason === 'timeout') {
+        subtitle = "Time's up! Keep practicing to improve!";
+    }
+
+    document.getElementById('resultEmoji').textContent = emoji;
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('resultTitle').style.color = percentage >= 70 ? '#667eea' : '#f39c12';
+    document.getElementById('resultSubtitle').textContent = subtitle;
+
+    document.getElementById('totalAnswered').textContent = String(answeredCount);
+    document.getElementById('totalCorrect').textContent = String(correctCount);
+    document.getElementById('totalIncorrect').textContent = String(incorrectCount);
+    document.getElementById('resultPercentage').textContent = percentage + '%';
+
+    // SECURITY FIX: build breakdown items with textContent / safe DOM
+    const grid = document.getElementById('breakdownGrid');
+    grid.textContent = '';
+    results.forEach(function (r) {
+        const item = document.createElement('div');
+        item.className = 'breakdown-item ' + (r.isCorrect ? 'correct-item' : 'incorrect-item');
+
+        const icon = document.createElement('span');
+        icon.className = 'breakdown-icon';
+        if (r.isCorrect) {
+            icon.textContent = '✅';
+            item.appendChild(icon);
+            item.appendChild(document.createTextNode(r.factor + ' × ' + r.multiplier + ' = ' + r.correctAnswer));
+        } else if (r.userAnswer === null) {
+            icon.textContent = '⏰';
+            item.appendChild(icon);
+            item.appendChild(document.createTextNode(r.factor + ' × ' + r.multiplier + ' = '));
+            const em = document.createElement('em');
+            em.textContent = String(r.correctAnswer);
+            item.appendChild(em);
+        } else {
+            icon.textContent = '❌';
+            item.appendChild(icon);
+            item.appendChild(document.createTextNode(r.factor + ' × ' + r.multiplier + ' = ' + r.userAnswer + ' (answer: ' + r.correctAnswer + ')'));
+        }
+        grid.appendChild(item);
+    });
+
+    updateProgress();
+}
+
+function goBack() {
+    document.getElementById('resultsScreen').style.display = 'none';
+    document.getElementById('setupScreen').style.display = 'block';
+    document.getElementById('setupScreen').classList.add('screen-fade-in');
+
+    clearInterval(timerInterval);
+    if (pendingTimeout !== null) {
+        clearTimeout(pendingTimeout);
+        pendingTimeout = null;
+    }
+    updateStartButton();
+}
+
+function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    container.textContent = '';
+    const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#ffecd2', '#a8edea', '#fed6e3', '#f39c12'];
+
+    for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = (Math.random() * 100) + '%';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        piece.style.animationDelay = (Math.random() * 1.5) + 's';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.width = (Math.random() * 8 + 6) + 'px';
+        piece.style.height = (Math.random() * 8 + 6) + 'px';
+        container.appendChild(piece);
+    }
+
+    setTimeout(function () { container.textContent = ''; }, 5000);
+}
+
+// ─── Event Wiring ────────────────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', function () {
+    initNumberGrid();
+
+    // Preset timer buttons (event delegation to avoid inline onclick)
+    document.getElementById('presetTimers').addEventListener('click', function (e) {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        const seconds = parseInt(btn.dataset.seconds, 10);
+        if (!isNaN(seconds)) selectPresetTimer(seconds, btn);
+    });
+
+    // Custom timer toggle
+    document.getElementById('customToggle').addEventListener('click', toggleCustomTimer);
+
+    // Custom timer inputs
+    document.getElementById('hoursInput').addEventListener('input', onCustomTimeChange);
+    document.getElementById('minutesInput').addEventListener('input', onCustomTimeChange);
+    document.getElementById('secondsInput').addEventListener('input', onCustomTimeChange);
+
+    // Start button
+    document.getElementById('startBtn').addEventListener('click', startGame);
+
+    // Submit answer
+    document.getElementById('submitBtn').addEventListener('click', checkAnswer);
+
+    // Restart
+    document.getElementById('restartBtn').addEventListener('click', goBack);
+
+    // Answer input events
+    const input = document.getElementById('answerInput');
+
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            checkAnswer();
+        }
+    });
+
+    // SECURITY FIX: block non-digit keys (including control chars)
+    input.addEventListener('keypress', function (e) {
+        if (e.key.length === 1 && !/[0-9]/.test(e.key)) {
+            e.preventDefault();
+        }
+    });
+
+    // SECURITY FIX: safe paste handler with length enforcement
+    input.addEventListener('paste', function (e) {
+        e.preventDefault();
+        let digits = '';
+        if (e.clipboardData) {
+            digits = e.clipboardData.getData('text');
+        } else if (window.clipboardData) {
+            digits = window.clipboardData.getData('Text');
+        }
+        digits = digits.replace(/[^0-9]/g, '').slice(0, 3); // enforce max 3 chars
+
+        // Use value assignment instead of deprecated execCommand
+        const start = input.selectionStart || 0;
+        const end = input.selectionEnd || 0;
+        input.value = input.value.substring(0, start) + digits + input.value.substring(end);
+        // Enforce maxlength as a final guard
+        if (input.value.length > 3) {
+            input.value = input.value.slice(0, 3);
+        }
+        input.selectionStart = input.selectionEnd = start + digits.length;
+        input.focus();
+    });
+
+    // SECURITY FIX: prevent input of non-digit chars via any other path
+    input.addEventListener('input', function () {
+        const cleaned = input.value.replace(/[^0-9]/g, '').slice(0, 3);
+        if (input.value !== cleaned) {
+            input.value = cleaned;
+        }
+    });
+});
+</script>
+
+</body>
+</html>
